@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.production.sop.SopMapper">
+    <select id="getSopList">
+        SELECT
+        pop.id,
+        pop.sop_code,
+        pop.sop_name,
+        pop.version,
+        pop.created_at,
+        pop.is_used,
+        pop.note,
+        GROUP_CONCAT(popf.id ORDER BY popf.id SEPARATOR ',') AS fileIds,
+        GROUP_CONCAT(popf.file_name ORDER BY popf.id SEPARATOR ',') AS fileNames
+        FROM production_operating_procedures pop
+        LEFT JOIN production_operating_procedures_file popf
+        ON pop.id = popf.procedures_id
+        GROUP BY
+        pop.id,
+        pop.sop_code,
+        pop.sop_name,
+        pop.version,
+        pop.created_at,
+        pop.is_used,
+        pop.note
+    </select>
+</mapper>
+

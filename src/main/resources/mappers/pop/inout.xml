@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.pop.PopMapper">
+    <select id="getInOutList">
+        SELECT
+        si.id, si.stock_in_out,
+        si.inout_date, item.item_name,
+        item.width, item.depth, item.height, item.unit, item.unit_amount, item.stock_category,
+        si.quantity, item.stock_unit,
+        si.note
+        FROM stock_inout si
+        JOIN stock_item item
+        ON si.stock_item_id = item.id
+        ORDER BY si.inout_date DESC
+    </select>
+
+    <select id="getItemInfo">
+        SELECT id, item_name, width, depth, height, unit
+        FROM stock_item
+        WHERE stock_category = "원자재"
+    </select>
+
+    <select id="getItemInfo2">
+        SELECT id, item_name, width, depth, height, unit
+        FROM stock_item
+        WHERE stock_category != "원자재"
+    </select>
+
+    <select id="findItem">
+        SELECT id, item_name, unit
+        FROM stock_item
+        WHERE item_name = #{itemName}
+        AND width = #{width}
+        AND depth = #{depth}
+        AND height = #{height}
+    </select>
+
+    <select id="getSpec">
+        SELECT width, depth, height
+        FROM stock_item
+        WHERE item_name = #{itemName}
+    </select>
+</mapper>
+

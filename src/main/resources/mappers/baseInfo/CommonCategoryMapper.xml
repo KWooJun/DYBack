@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.baseInfo.CommonCategory.CommonCategoryMapper">
+    <insert id="InsCommonCategory">
+        INSERT INTO info_common_category
+        SET parent_id = #{parentId},
+        user_id = #{userId},
+        category_name = #{categoryName},
+        is_used = 0,
+        is_delete = 0
+    </insert>
+    <update id="UpdCommonCategory">
+        UPDATE info_common_category
+        <set>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="categoryName != null">
+                category_name = #{categoryName},
+            </if>
+            <if test="isUsed != null">
+                is_used = #{isUsed},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <select id="SelCommonCategory">
+        SELECT A.id, A.parent_id AS parentId, B.user_name AS userName,
+               A.category_name AS categoryName, A.is_used AS isUsed,
+               A.create_at AS createdAt
+        FROM info_common_category A
+        LEFT JOIN system_user B
+        ON A.user_id = B.id
+        WHERE A.is_delete = 0
+    </select>
+    <update id="UpdIsUsed">
+        UPDATE info_common_category
+        SET is_used = #{isUsed}
+        WHERE id = #{id}
+    </update>
+    <update id="DelCommonCategory">
+        UPDATE info_common_category
+        SET is_delete = 1
+        WHERE id = #{id}
+    </update>
+</mapper>

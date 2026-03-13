@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.monitoring.MonitoringMapper">
+    <select id="getProductionStatus">
+        SELECT
+        YEAR(created_at) AS year,
+        DATE_FORMAT(created_at, '%Y-%m') AS month,
+        SUM(plan_amount) AS total_plan_amount,
+        SUM(production_amount) AS total_production_amount,
+        ROUND(
+        CASE
+        WHEN SUM(plan_amount) = 0 THEN 0
+        ELSE SUM(production_amount) / SUM(plan_amount) * 100
+        END, 1
+        ) AS achievement_rate
+        FROM production_plan_detail
+        GROUP BY YEAR(created_at), DATE_FORMAT(created_at, '%Y-%m')
+        ORDER BY month;
+    </select>
+
+    <!-- 실시간 전력량, 상태, 설비 가동 시간 IF 연결 성공하고 추가 해야함 -->
+    <select id="getFacilityStatus">
+        SELECT m.machine_name, mh.temperature, mh.pressure,
+        mfh.inactivity_time
+        FROM machine_history mh
+        JOIN machine m
+        ON mh.machine_id = m.id
+        JOIN machine_failure_history mfh
+        ON mfh.machine_id = mh.machine_id
+    </select>
+
+    <select id="getKpi">
+        SELECT
+        -- 불합격 무게 합계
+        SUM(CASE WHEN qt.analysis_results = '불합격' THEN qt.inspection_weight ELSE 0 END) AS defect_weight,
+        -- 최근 한달 총 투입 무게 (생산계획상세의 투입량 * 무게)
+        (SELECT SUM(ppd.use_amount)
+        FROM production_plan_detail ppd
+        WHERE ppd.created_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)) AS total_input_weight,
+        -- 불량률
+        ROUND(SUM(CASE WHEN qt.analysis_results = '불합격' THEN qt.inspection_weight ELSE 0 END)
+        /
+        (SELECT SUM(ppd.use_amount)
+        FROM production_plan_detail ppd
+        WHERE ppd.created_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)) * 100, 2) AS defect_rate
+        FROM quality_test qt
+        WHERE qt.analysis_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH);
+    </select>
+
+    <select id="getStockStatus">
+        SELECT si.stock_category, si.item_name,
+        si.width, si.depth, si.height, si.unit,
+        si.stock_amount, si.stock_unit,
+        latest.user_name, latest.note
+        FROM stock_item si
+        LEFT JOIN (
+        SELECT sio.*,
+        ROW_NUMBER() OVER (PARTITION BY sio.stock_item_id ORDER BY sio.created_at DESC) AS rn
+        FROM stock_inout sio
+        ) latest ON latest.stock_item_id = si.id AND latest.rn = 1;
+    </select>
+</mapper>

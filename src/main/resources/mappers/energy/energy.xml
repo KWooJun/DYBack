@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.energy.EnergyMapper">
+    <select id="getTotalList">
+        SELECT
+        DATE(mh.created_at) AS createdAt,
+        m.machine_name,
+        mh.power_value,
+        mh.power_value - LAG(mh.power_value) OVER (PARTITION BY mh.machine_id ORDER BY DATE(mh.created_at)) AS diff,
+        mh.note
+        FROM machine_history mh
+        JOIN machine m ON mh.machine_id = m.id
+        ORDER BY createdAt DESC;
+    </select>
+
+    <select id="getPeriodList">
+        SELECT
+        DISTINCT DATE(mh.created_at) AS created_at,
+        cnc.power_value AS cncPower,
+        injection.power_value AS injectionPower,
+        wind.power_value AS windPower,
+        cnc.power_value + injection.power_value + wind.power_value AS totalPower
+        FROM machine_history mh
+        JOIN (
+        SELECT DATE(created_at) AS created_at, power_value
+        FROM machine_history
+        WHERE machine_id = 1
+        ) cnc
+        ON DATE(mh.created_at) = cnc.created_at
+        JOIN (
+        SELECT DATE(created_at) AS created_at, power_value
+        FROM machine_history
+        WHERE machine_id = 2
+        ) injection
+        ON DATE(mh.created_at) = injection.created_at
+        JOIN (
+        SELECT DATE(created_at) AS created_at, power_value
+        FROM machine_history
+        WHERE machine_id = 3
+        ) wind
+        ON DATE(mh.created_at) = wind.created_at
+    </select>
+
+    <select id="getFacilityList">
+        SELECT
+        DISTINCT DATE(mh.created_at) AS created_at,
+        cnc.power_value AS cncPower,
+        injection.power_value AS injectionPower,
+        wind.power_value AS windPower,
+        cnc.power_value + injection.power_value + wind.power_value AS totalPower
+        FROM machine_history mh
+        JOIN (
+        SELECT DATE(created_at) AS created_at, power_value
+        FROM machine_history
+        WHERE machine_id = 1
+        ) cnc
+        ON DATE(mh.created_at) = cnc.created_at
+        JOIN (
+        SELECT DATE(created_at) AS created_at, power_value
+        FROM machine_history
+        WHERE machine_id = 2
+        ) injection
+        ON DATE(mh.created_at) = injection.created_at
+        JOIN (
+        SELECT DATE(created_at) AS created_at, power_value
+        FROM machine_history
+        WHERE machine_id = 3
+        ) wind
+        ON DATE(mh.created_at) = wind.created_at;
+    </select>
+
+    <select id="getAiList">
+        SELECT
+        mh.id,
+        mad.created_at,
+        m.machine_name,
+        IFNULL(mad.cnc_machine, mad.injection_machine) AS ai_power,
+        mh.power_value,
+        LAG(mh.power_value)
+        OVER (PARTITION BY mh.machine_id ORDER BY DATE(mad.created_at)) AS prev_power_value,
+        mh.power_value
+        - LAG(mh.power_value)
+        OVER (PARTITION BY mh.machine_id ORDER BY DATE(mad.created_at)) AS power_diff,
+        mad.r2data,
+        mh.note
+        FROM machine_ai_date mad
+        JOIN machine_history mh
+        ON DATE(mad.created_at) = DATE(mh.created_at)
+        JOIN machine m
+        ON mh.machine_id = m.id
+        ORDER BY DATE(mad.created_at) DESC;
+    </select>
+</mapper>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.pop.PopMapper">
+    <select id="getIssueList">
+        SELECT mfh.id, m.id AS machineId, m.machine_name, mfh.failure_detail,
+        mfh.failure_start, mfh.failure_end, mfh.inactivity_time,
+        mfh.failure_solution, mfh.user_name, mfh.note
+        FROM machine_failure_history mfh
+        JOIN machine m
+        ON mfh.machine_id = m.id
+        WHERE mfh.failure_category = "이상상태"
+        ORDER BY mfh.failure_start DESC
+    </select>
+</mapper>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.baseInfo.rawMaterials.RawMaterialsMapper">
+    <insert id="InsRawMaterials">
+        INSERT INTO info_raw_material
+        SET contractor_id = #{contractorId},
+            category = #{category},
+            materials_name = #{materialsName},
+            width = #{width},
+            depth = #{depth},
+            height = #{height},
+            unit = #{unit},
+            is_delete = 0,
+            note = #{note}
+    </insert>
+    <update id="UpdRawMaterials">
+        UPDATE info_raw_material
+        <set>
+            <if test="contractorId != null">
+                contractor_id = #{contractorId},
+            </if>
+            <if test="category != null">
+                category = #{category},
+            </if>
+            <if test="materialsName != null">
+                materials_name = #{materialsName},
+            </if>
+            <if test="width != null">
+                width = #{width},
+            </if>
+            <if test="depth != null">
+                depth = #{depth},
+            </if>
+            <if test="height != null">
+                height = #{height},
+            </if>
+            <if test="unit != null">
+                unit = #{unit},
+            </if>
+            <if test="note != null">
+                note = #{note},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <select id="SelRawMaterials">
+        SELECT A.id, A.category, A.materials_name AS materialsName,
+               A.width, A.depth, A.height, A.unit,
+               A.created_at AS createdAt, A.note
+        FROM info_raw_material A
+    </select>
+    <update id="DelRawMaterials">
+        UPDATE info_raw_material
+           SET is_delete = 1
+        WHERE id = #{id}
+    </update>
+    <select id="SelMaterialName">
+        SELECT id, category_name AS materialName
+        FROM info_common_category
+        WHERE parent_id = 10
+        AND is_delete = 0
+    </select>
+</mapper>

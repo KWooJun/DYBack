@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.production.productionPlanDetail.ProductionPlanDetailMapper">
+    <select id="SelProductionDetail">
+        SELECT m.id, m.created_at AS createdAt, production_plan_id AS productionPlanId,
+               mp.product_name AS productName, mm.materials_name AS materialsName,
+               m.width, m.depth, m.height, m.plan_amount AS planAmount,
+               mp.unit AS productionUnit, m.note,
+               GROUP_CONCAT(mf.id) AS fileIds,
+               GROUP_CONCAT(mf.file_name) AS fileNames
+        FROM production_plan_detail m
+        LEFT JOIN production_plan_detail_file mf
+        ON m.id = mf.production_plan_detail_id
+        LEFT JOIN info_product mp
+        ON m.products_id = mp.id
+        LEFT JOIN info_raw_material mm
+        ON mp.materials_id = mm.id
+        WHERE m.production_plan_id = #{productionPlanId}
+        GROUP BY m.id
+        ORDER BY m.created_at
+    </select>
+
+    <select id="SelProducts">
+        SELECT A.id AS productsId, A.product_name AS productName, A.width, A.depth, A.height,
+               C.id AS contractorId, A.unit AS unit
+        FROM info_product A
+        INNER JOIN info_raw_material B
+        ON A.materials_id = B.id
+        LEFT JOIN info_contractor C
+        ON B.contractor_id = C.id
+    </select>
+
+</mapper>

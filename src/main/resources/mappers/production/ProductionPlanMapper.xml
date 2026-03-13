@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.production.productionPlan.ProductionPlanMapper">
+    <select id="SelProductionPlan">
+        SELECT
+        m.id, m.plan_title AS planTitle, m.def_year AS defYear,
+        m.def_month AS defMonth, m.create_user_name AS createUserName,
+        m.created_at AS createdAt,
+        GROUP_CONCAT(mf.id) AS fileIds,
+        GROUP_CONCAT(mf.file_name) AS fileNames
+        FROM production_plan m
+        LEFT JOIN production_plan_file mf
+        ON m.id = mf.production_plan_id
+        GROUP BY
+        m.id
+        ORDER BY m.created_at DESC
+    </select>
+</mapper>

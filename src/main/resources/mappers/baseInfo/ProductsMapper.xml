@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.baseInfo.products.ProductsMapper">
+    <insert id="InsProducts">
+        INSERT INTO info_product
+        SET common_category_id = #{commonCategoryId},
+        width = #{width},
+        depth = #{depth},
+        height = #{height},
+        materials_id = #{materialsId},
+        product_name = #{productName},
+        `unit` = #{unit},
+        weight = #{weight},
+        note = #{note},
+        is_delete = 0
+    </insert>
+    <update id="UpdProducts">
+        UPDATE info_product
+        <set>
+            <if test="width != null">
+                width = #{width},
+            </if>
+            <if test="depth != null">
+                depth = #{depth},
+            </if>
+            <if test="height != null">
+                height = #{height},
+            </if>
+            <if test="productName != null">
+                product_name = #{productName},
+            </if>
+            <if test="unit != null">
+                unit = #{unit},
+            </if>
+            <if test="unit != null">
+                weight = #{weight},
+            </if>
+            <if test="note != null">
+                note = #{note},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <select id="SelProducts">
+        SELECT A.id, B.materials_name AS materialsName,
+        A.product_name AS productName, A.width, A.depth,
+        A.height, A.unit, A.weight, C.category_name AS categoryName,
+        A.created_at AS createdAt, A.note
+        FROM info_product A
+        LEFT JOIN info_raw_material B
+        ON A.materials_id = B.id
+        LEFT JOIN info_common_category C
+        ON A.common_category_id = C.id
+        WHERE A.is_delete = 0
+    </select>
+    <update id="DelProducts">
+        Update info_product
+        SET is_delete = 1
+        WHERE id = #{id}
+    </update>
+    <select id="SelCategoryName">
+        SELECT id, category_name AS categoryName
+        FROM info_common_category
+        WHERE parent_id = 4
+    </select>
+    <select id="SelMaterialsName">
+        SELECT id, materials_name AS materialsName
+        FROM info_raw_material
+    </select>
+</mapper>

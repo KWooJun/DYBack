@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.quality.QualityMapper">
+    <select id="getQualityList">
+        SELECT
+        qt.id,
+        ppd.work_serial_number,
+        ppd.product_name,
+        ppd.width,
+        ppd.depth,
+        ppd.height
+        FROM quality_test qt
+        JOIN production_plan_detail ppd
+        ON qt.production_plan_detail_id = ppd.id;
+    </select>
+
+    <select id="getHistoryList">
+        SELECT
+        id,
+        analysis_date,
+        test_serial_number,
+        user_name,
+        inspection_temperature,
+        inspection_pressure,
+        inspection_weight,
+        inspection_visual,
+        analysis_results,
+        analysis_note
+        FROM quality_test
+        WHERE id = #{id}
+    </select>
+    <select id="getDefectiveList">
+        SELECT
+        qt.id,
+        qt.analysis_date,
+        ppd.work_serial_number,
+        ppd.product_name,
+        ppd.width,
+        ppd.depth,
+        ppd.height,
+        qt.defect_type,
+        qt.defect_reason,
+        qt.user_name,
+        qt.analysis_note,
+        ROUND(
+        ppd.production_amount / NULLIF(
+        (
+        SELECT SUM(ppd2.production_amount)
+        FROM production_plan_detail ppd2
+        WHERE ppd2.production_plan_id = ppd.production_plan_id
+        ), 0
+        ) * 100, 1
+        ) AS badPercent,
+        GROUP_CONCAT(qtf.id ORDER BY qtf.id SEPARATOR ',') AS fileIds,
+        GROUP_CONCAT(qtf.file_name ORDER BY qtf.id SEPARATOR ',') AS fileNames
+        FROM quality_test qt
+        JOIN production_plan_detail ppd
+        ON qt.production_plan_detail_id = ppd.id
+        LEFT JOIN quality_test_file qtf
+        ON qt.id = qtf.quality_test_id
+        WHERE qt.analysis_results = "불합격"
+        GROUP BY
+        qt.id,
+        qt.analysis_date,
+        ppd.work_serial_number,
+        ppd.product_name,
+        ppd.width,
+        ppd.depth,
+        ppd.height,
+        qt.defect_type,
+        qt.defect_reason,
+        qt.user_name,
+        qt.analysis_note
+    </select>
+
+    <select id="getQualityInspectionList">
+        SELECT
+        qt.id,
+        qt.test_serial_number,
+        qt.analysis_date,
+        ppd.work_serial_number,
+        ppd.product_name,
+        ppd.width,
+        ppd.depth,
+        ppd.height,
+        ppd.production_unit,
+        qt.user_name,
+        qt.inspection_temperature,
+        qt.inspection_pressure,
+        qt.inspection_weight,
+        qt.inspection_visual,
+        qt.analysis_results,
+        qt.analysis_note
+        FROM quality_test qt
+        JOIN production_plan_detail ppd
+        ON qt.production_plan_detail_id = ppd.id
+    </select>
+
+    <select id="getProductInfo">
+        SELECT id, work_serial_number, product_name, width, depth, height
+        FROM production_plan_detail
+        WHERE work_serial_number != "";
+    </select>
+</mapper>

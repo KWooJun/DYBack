@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.production.productionReport.ProductionReportMapper">
+    <select id="SelProductionReport">
+        SELECT m.id, m.created_at AS createdAt, m.work_serial_number AS workSerialNumber,
+               m.work_type AS workType, mp.product_name AS productName,
+               m.width, m.depth, m.height, mc.contractor_name AS contractorName,
+               m.lot_number AS lotNumber, m.use_amount AS useAmount, m.use_unit AS useUnit,
+               m.production_unit AS productionUnit, m.plan_amount AS planAmount,
+               m.production_amount AS productionAmount, m.production_unit AS productionUnit,
+               mi.unit_amount AS unitAmount ,m.work_start_date AS workStartDate,
+               m.work_end_date AS workEndDate, mu.user_name AS userName,
+               m.note, m.production_status AS productionStatus,
+               GROUP_CONCAT(mf.id) AS fileIds,
+               GROUP_CONCAT(mf.file_name) AS fileNames
+        FROM production_plan_detail m
+        LEFT JOIN production_plan_detail_file mf
+        ON m.id = mf.production_plan_detail_id
+        LEFT JOIN info_product mp
+        ON m.products_id = mp.id
+        LEFT JOIN info_raw_material mm
+        ON mp.materials_id = mm.id
+        LEFT JOIN info_contractor mc
+        ON m.contractor_id = mc.id
+        LEFT JOIN system_user mu
+        ON m.user_id = mu.id
+        LEFT JOIN stock_item mi
+        ON m.stock_item_id = mi.id
+        WHERE m.work_serial_number IS NOT NULL
+        GROUP BY m.id
+        ORDER BY m.created_at
+    </select>
+
+    <select id="SelProductionPlan">
+        SELECT id, plan_serial_number AS planSerialNumber, width,
+        depth, height
+        FROM production_plan_detail
+        WHERE work_serial_number IS NULL
+    </select>
+
+    <select id="SelCommonCategory">
+        SELECT id, category_name AS categoryName
+        FROM info_common_category
+        WHERE parent_id = 12
+    </select>
+
+    <select id="SelStock">
+        SELECT id, item_name AS itemName, width,
+        depth, height
+        FROM stock_item
+    </select>
+</mapper>

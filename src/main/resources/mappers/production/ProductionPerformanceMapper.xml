@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dongyoung.mes.production.productionPerformance.ProductionPerformanceMapper">
+    <select id="SelProductionPerformance">
+<!--        SELECT m.work_end_date AS workEndDate, m.work_serial_number AS workSerialNumber,-->
+<!--               mp.product_name AS productName, m.width, m.depth, m.height,-->
+<!--               mc.contractor_name AS contractorName, m.lot_number AS lotNumber,-->
+<!--               m.use_amount AS useAmount, m.use_unit AS useUnit,-->
+<!--               m.production_amount AS productionAmount, m.production_unit AS productionUnit,-->
+<!--               mi.unit_amount AS unitAmount-->
+<!--        FROM production_plan_detail m-->
+<!--        LEFT JOIN info_product mp-->
+<!--        ON m.products_id = mp.id-->
+<!--        LEFT JOIN info_contractor mc-->
+<!--        ON m.contractor_id = mc.id-->
+<!--        LEFT JOIN stock_item mi-->
+<!--        ON m.stock_item_id = mi.id-->
+<!--        GROUP BY m.id-->
+<!--        ORDER BY m.work_end_date-->
+        SELECT
+        ppd.work_end_date,
+        ppd.work_serial_number,
+        ppd.product_name,
+        ppd.width,
+        ppd.depth,
+        ppd.height,
+        ic.contractor_name,
+        ppd.lot_number,
+        ppd.use_amount,
+        ppd.use_unit,
+        ppd.production_amount,
+        ppd.production_unit,
+        si.unit_amount
+        FROM production_plan_detail ppd
+        JOIN info_contractor ic
+        ON ppd.contractor_id = ic.id
+        JOIN stock_item si
+        ON ppd.stock_item_id = si.id
+    </select>
+
+</mapper>
